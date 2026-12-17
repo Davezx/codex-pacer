@@ -38,6 +38,51 @@ export function background(stage, operation) {
   return Promise.resolve().then(operation).catch(() => warn(stage))
 }
 
+// 只取桌面宿主的回环地址。请求无需代理、凭据或会话标识。
+export function quotaURL(endpoint) {
+  if (!endpoint || !URL.canParse(endpoint)) return
+  const url = new URL(endpoint)
+  if (url.protocol !== "http:" || url.hostname !== "127.0.0.1" || !url.port || url.username || url.password) return
+  return new URL("/api/quota/codex", url.origin)
+}
+
+export function quotaReading(reply, now) {
+  if (reply?.providerId !== "codex" || reply.ok !== true || reply.configured !== true ||
+      !Number.isSafeInteger(reply.fetchedAt) || reply.fetchedAt > now + 30000 || now - reply.fetchedAt > 600000) return
+  const windows = []
+  for (const value of Object.values(reply.usage?.windows ?? {})) {
+    const { windowSeconds, usedPercent, resetAt } = value ?? {}
+    if (![18000, 604800].includes(windowSeconds) || !Number.isFinite(usedPercent) ||
+        usedPercent < 0 || usedPercent > 100 || !Number.isSafeInteger(resetAt) ||
+        resetAt <= now || resetAt - reply.fetchedAt > windowSeconds * 1000 + 60000 ||
+        windows.some(item => item.windowSeconds === windowSeconds)) continue
+    windows.push({ windowSeconds, usedPercent, resetAt })
+  }
+  return { fetchedAt: reply.fetchedAt, windows }
+}
+
+export async function updateQuota(url, signal) {
+  const response = await fetch(url, { redirect: "error", credentials: "omit",
+    signal: AbortSignal.any([signal, AbortSignal.timeout(15000)]) })
+  if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) throw Error("quota")
+  const data = quotaReading(await response.json(), Date.now())
+  if (signal.aborted) return
+  const path = join(folder, "quota.json")
+  const tmp = `${path}.${process.pid}.new`
+  writeFileSync(tmp, JSON.stringify(data ?? { fetchedAt: Date.now(), windows: [] }), { mode: 0o600 })
+  renameSync(tmp, path)
+}
+
+function startQuota() {
+  if (process.platform !== "win32" || shared.quota) return
+  const url = quotaURL(process.env.OPENCHAMBER_AGENT_TOOL_URL)
+  if (!url) return
+  const controller = shared.quota = new AbortController()
+  const refresh = () => void background("OpenChamber 额度读取失败", () => updateQuota(url, controller.signal))
+  shared.quotaTimer = setInterval(refresh, 60000)
+  refresh()
+}
+
 export function modelCapacity(result, providerID, id) {
   const models = Array.isArray(result) ? result : result?.data
   if (!Array.isArray(models)) return
@@ -191,6 +236,7 @@ export default {
     if (!shared.owner) {
       subscribe(ctx)
       flush()
+      void background("额度同步启动失败", startQuota)
       shared.heartbeat = setInterval(() => {
         if (!rows.size || shared.controller.signal.aborted) return
         for (const row of rows.values()) if (!terminal.has(row.state)) row.updated = Date.now()
@@ -205,6 +251,9 @@ export default {
       shared.controller.abort()
       if (shared.clients.size) return subscribe(shared.clients.values().next().value)
       clearInterval(shared.heartbeat)
+      clearInterval(shared.quotaTimer)
+      shared.quota?.abort()
+      shared.quota = undefined
       clearTimeout(shared.timer)
       shared.timer = undefined
     }

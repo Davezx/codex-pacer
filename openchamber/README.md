@@ -4,10 +4,16 @@
 
 ## 本机
 
-1. 在仓库根目录用 Node 24 运行 `node --unhandled-rejections=strict --test openchamber/plugin.test.mjs`。测试目录位于 `output/`。
+1. 在仓库根目录用 Node 24 运行 `node --unhandled-rejections=strict --test openchamber/plugin.test.mjs`。在 Windows OpenChamber 会话内运行 `node --unhandled-rejections=strict openchamber/check-quota.mjs`，在 `output/` 下启动独立的内置 OpenCode 服务，核验真实表单事件和额度读数。
 2. 将 `openchamber/plugin` 目录安装到 `~/.config/opencode/plugins/openchamber-pacer`，确保该目录直接包含 `index.ts`。已有版本先备份，使用同目录文件原子替换。OpenCode 自动重载。
-3. 从 GitHub Actions 的 `OpenChamber Windows` 下载 `OpenChamber-Windows-x64`，解压内层预览 ZIP。新用户先启动一次 `CodexPacer.exe` 保存布局后退出。已有布局的用户退出 Pacer 后用 PowerShell 7.5+ 运行 `./openchamber/configure.ps1`，它会备份当前设置，启用 Codex 与 OpenChamber，并将悬浮岛和任务栏额度设为 Codex 的 5 小时和每周窗口。重启 Pacer。
+3. 从 GitHub Actions 的 `OpenChamber Windows` 下载 `OpenChamber-Windows-x64`，将内层预览 ZIP 解压到 `%LOCALAPPDATA%\Programs\CodexPacer-OpenChamber` 下的独立版本目录。新用户先启动一次 `CodexPacer.exe` 保存布局后退出。退出 Pacer 后用 PowerShell 7.5+ 运行 `./openchamber/configure.ps1`，它会备份设置，启用 OpenChamber、关闭独立 Codex 模块，将已保存的悬浮岛和任务栏布局中的 Codex 额度改为 OpenChamber 额度。重启 Pacer。
 4. 在 OpenChamber 会话内调用进度工具后运行 `./openchamber/check-live.ps1`，验证热重载过程的 PID、日志和当前会话快照。此检查仅适用于热重载所在的进程生命周期。
+
+## OpenChamber 额度
+
+在 Pacer 的「设置 → OpenChamber」查看剩余额度。收起时，悬浮岛用圆环和数字展示剩余百分比。数据来自 Windows OpenChamber「用量」中的 Codex 项。只有周额度时显示一周；同时有 5 小时和周额度时，默认轮换显示。布局编辑器中选择的服务是 OpenChamber。
+
+插件从宿主提供的 `OPENCHAMBER_AGENT_TOOL_URL` 仅提取本机回环端口，启动时及每分钟读取一次 `/api/quota/codex`。`.pacer-openchamber/quota.json` 只保存获取时间、窗口长度、已用百分比和重置时间。Pacer 在读取时过滤过期窗口和超过 10 分钟的快照。额度来自本机 OpenChamber，与远程任务、会话模型和独立 Codex CLI 登录状态无关。
 
 ## 服务器
 
