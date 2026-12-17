@@ -80,6 +80,8 @@ internal sealed partial class SettingsWindow
             rows.Add(harnessUsageRow);
             harnessCreditsBlock = new StackPanel(); Identify(harnessCreditsBlock, id + ".credits_block", ui.Text("harness.credits"));
         }
+        if (descriptor.Balance == "quotaWindows" && descriptor.QuotaGroups == null)
+            rows.Add(ProviderQuotaRow(provider));
         if (descriptor.QuotaGroups != null)
         {
             StackPanel Actions(TextBlock label, Button button)
@@ -699,6 +701,8 @@ internal sealed partial class SettingsWindow
         harnessOff!.Visibility = !closed && !module.Enabled ? Visibility.Visible : Visibility.Collapsed;
         harnessSections!.Visibility = closed || module.Enabled ? Visibility.Visible : Visibility.Collapsed;
         RefreshHarnessAccount(editable && module.Enabled);
+        if (module.Balance == "quotaWindows" && module.QuotaGroups == null)
+            RefreshProviderQuotaRow(module.Provider);
         if (harnessGroup != null && module.QuotaGroups is { } groups)
         {
             var snapshot = engine?.LatestSnapshot;

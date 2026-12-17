@@ -1,9 +1,10 @@
 import Foundation
 
-actor OpenChamberMonitor: LocalHarnessMonitor {
+actor OpenChamberMonitor: LocalHarnessMonitor, LocalHarnessQuotaSource {
     static let definition = LocalHarnessDefinition(
         descriptor: .init(id: .openchamber, name: "OpenChamber", symbol: "rectangle.stack",
-                          website: URL(string: "https://openchamber.dev"), hasRateDisplay: true, hasTaskProgress: true),
+                          website: URL(string: "https://openchamber.dev"), balance: .quotaWindows,
+                          hasRateDisplay: true, hasTaskProgress: true),
         platforms: [.windows], home: ".pacer-openchamber", detectsDataDirectory: true, dataFile: "local.json",
         windowsExecutables: ["Programs/@openchamberelectron/OpenChamber.exe"],
         conversationScheme: "openchamber", makeMonitor: { OpenChamberMonitor(io: $0) })
@@ -25,12 +26,21 @@ actor OpenChamberMonitor: LocalHarnessMonitor {
     private var interval: TimeInterval = 1
     init(io: LocalHarnessIO) { self.io = io }
 
+    private var quotaObserver: (@Sendable (LocalQuotaFactory?) async -> Void)?
+    func observeQuota(_ observer: @escaping @Sendable (LocalQuotaFactory?) async -> Void) {
+        quotaObserver = observer
+    }
+
     func start(home: URL, policy: ActivityRefreshPolicy, publish: @escaping @Sendable (HarnessActivity) async -> Void) async {
         await stop()
         self.home = home
         self.publish = publish
         baseline = io.now()
         interval = policy.interval
+        await quotaObserver? { [io] folder, _, _, output in
+            OpenChamberQuota(io: io, file: folder.appendingPathComponent("quota.json"), output: output)
+        }
+        guard self.home == home else { return }
         watcher = ActivityLogWatcher(files: io.files, events: io.events, interval: interval,
                                      maximumDirectoryWatches: 1, fileExtensions: nil) { [weak self] _ in
             Task { await self?.refresh() }
@@ -113,5 +123,62 @@ actor OpenChamberMonitor: LocalHarnessMonitor {
         }
         result.activities.append(task)
         result.conversationURLs[task.id] = URL(string: "openchamber://session/" + row.id)
+    }
+}
+
+private actor OpenChamberQuota: LocalHarnessQuotaCoordinator {
+    private struct Reading: Decodable {
+        struct Window: Decodable {
+            let windowSeconds: Int
+            let usedPercent: Double
+            let resetAt: Double
+        }
+        let fetchedAt: Double
+        let windows: [Window]
+    }
+
+    private let io: LocalHarnessIO
+    private let file: URL
+    private let output: LocalQuotaOutput
+    private let generation = QuotaWorkGeneration()
+
+    init(io: LocalHarnessIO, file: URL, output: @escaping LocalQuotaOutput) {
+        self.io = io
+        self.file = file
+        self.output = output
+    }
+
+    nonisolated func invalidateSource() { generation.invalidate() }
+    // 只展示当前读数，不跨账号合并历史。
+    func flush() async {}
+
+    func refresh(expanded: Bool, force: Bool) async {
+        let now = io.now()
+        var state = LocalHarnessQuotaState()
+        state.lastAttempt = now
+        state.snapshot = snapshot(at: now)
+        if state.snapshot == nil {
+            state.error = L10n.text("dashboard.provider_unavailable", "OpenChamber")
+        }
+        guard generation.contains(0), !Task.isCancelled else { return }
+        await output(state, [])
+    }
+
+    private func snapshot(at now: Date) -> QuotaSnapshot? {
+        guard let data = try? io.files.readRegularFile(file, maximumBytes: 4096),
+              let reading = try? JSONDecoder().decode(Reading.self, from: data) else { return nil }
+        let captured = Date(timeIntervalSince1970: reading.fetchedAt / 1000)
+        guard (-30...QuotaSnapshot.staleInterval).contains(now.timeIntervalSince(captured)) else { return nil }
+        let windows = [18000, 604800].compactMap { seconds -> QuotaWindow? in
+            guard let window = reading.windows.first(where: { $0.windowSeconds == seconds }),
+                  (0...100).contains(window.usedPercent) else { return nil }
+            let reset = Date(timeIntervalSince1970: window.resetAt / 1000)
+            guard reset > now, reset.timeIntervalSince(captured) <= Double(seconds) + 60 else { return nil }
+            return QuotaWindow(id: "openchamber:\(seconds)", usedPercent: window.usedPercent,
+                               durationMinutes: seconds / 60, resetsAt: reset)
+        }
+        guard !windows.isEmpty else { return nil }
+        let bucket = QuotaBucket(id: "openchamber", name: "OpenChamber", plan: nil, windows: windows, credits: nil)
+        return QuotaSnapshot(buckets: [bucket], capturedAt: captured, accountScope: nil, resetCredits: nil)
     }
 }

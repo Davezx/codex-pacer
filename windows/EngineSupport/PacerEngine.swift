@@ -3718,7 +3718,11 @@ actor EngineRuntime {
         var fullQuotas: [AgentProvider: QuotaSnapshot] = [:]
         for definition in localHarnesses.definitions where enabled.contains(definition.descriptor.id) {
             let provider = definition.descriptor.id
-            guard let groups = definition.descriptor.quotaGroups, let full = localQuota[provider]?.snapshot else { continue }
+            guard let full = localQuota[provider]?.snapshot else { continue }
+            guard let groups = definition.descriptor.quotaGroups else {
+                snapshots[provider] = full
+                continue
+            }
             snapshots[provider] = groups.selected(full, saved: harnessQuotaGroups[groups.defaultsKey])
             fullQuotas[provider] = full
             groupedQuota.append(EngineGroupedQuota(full, provider: provider, at: date))
