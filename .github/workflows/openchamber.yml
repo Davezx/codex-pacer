@@ -1,0 +1,30 @@
+name: OpenChamber Windows
+on:
+  push:
+    branches: [develop]
+    paths:
+      - 'native/**'
+      - 'windows/**'
+      - '.github/workflows/openchamber.yml'
+permissions:
+  contents: read
+concurrency:
+  group: openchamber-preview
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: windows-2025
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.403
+      - run: ./scripts/windows/setup-swift.ps1
+      - run: ./scripts/windows/build-desktop.ps1 -Configuration Release
+      - run: ./scripts/windows/package-preview.ps1 -SkipBuild
+      - uses: actions/upload-artifact@v5
+        with:
+          name: OpenChamber-Windows-x64
+          path: output/windows/*-windows-x64-preview-*.zip
+          if-no-files-found: error

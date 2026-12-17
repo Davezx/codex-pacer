@@ -182,6 +182,17 @@ internal sealed class WindowsConversationApplication
                 return await openApplication(plan.Provider);
             }
             if (plan.SshHost != null) return false;
+            if (plan.Provider == "openchamber")
+            {
+                if (plan.Kind != "application" || plan.Pid != null || plan.Started != null || plan.Terminal != null ||
+                    plan.WebUrl != null || plan.Url == null ||
+                    !Regex.IsMatch(plan.Url, @"\Aopenchamber://session/ses_[A-Za-z0-9_-]{1,240}\z")) return false;
+                string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "Programs", "@openchamberelectron", "OpenChamber.exe");
+                using var key = Registry.CurrentUser.OpenSubKey(@"Software\Classes\openchamber\shell\open\command");
+                return string.Equals(key?.GetValue(null) as string, $"\"{path}\" \"%1\"", StringComparison.OrdinalIgnoreCase)
+                    && Start(path, new Uri(plan.Url));
+            }
             if (RegisteredApplications.ContainsKey(plan.Provider))
                 return plan.Kind == "application" && plan.Pid == null && plan.Started == null && plan.Terminal == null &&
                     TryDestination(plan.Provider, plan.Url, plan.WebUrl, out var target, out _) &&

@@ -1499,6 +1499,10 @@
 "module.codex.summary" = "查看 Codex 的任务、额度和进度。";
 "module.claude.summary" = "查看 Claude Code 的任务、额度和进度。";
 "module.deepseek.summary" = "查看 DeepSeek Harness 的任务、余额和花费。";
+"module.openchamber.summary" = "查看本机和服务器上的 OpenChamber 任务。";
+"welcome.module.openchamber_missing" = "未找到 OpenChamber";
+"main.search.openchamber" = "OpenChamber 任务 进度 服务器";
+"openchamber.progress_ring_help" = "通过 OpenChamber 插件汇报任务进度。";
 "module.workbuddy.summary" = "查看 WorkBuddy 的任务、积分和进度。";
 "welcome.modules.more" = "另有 %ld 个服务未在这台电脑上找到";
 "welcome.modules.less" = "收起未找到的服务";

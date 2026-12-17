@@ -1499,6 +1499,10 @@
 "module.codex.summary" = "See Codex tasks, quota and progress.";
 "module.claude.summary" = "See Claude Code tasks, quota and progress.";
 "module.deepseek.summary" = "See DeepSeek Harness tasks, balance and spending.";
+"module.openchamber.summary" = "Follow local and remote OpenChamber tasks.";
+"welcome.module.openchamber_missing" = "OpenChamber not found";
+"main.search.openchamber" = "OpenChamber tasks progress remote";
+"openchamber.progress_ring_help" = "The OpenChamber plugin reports task progress.";
 "module.workbuddy.summary" = "See WorkBuddy tasks, credits and progress.";
 "welcome.modules.more" = "%ld more not found on this computer";
 "welcome.modules.less" = "Hide services not found";

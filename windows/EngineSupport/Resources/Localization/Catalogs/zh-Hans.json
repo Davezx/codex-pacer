@@ -2,7 +2,7 @@
   "language": "zh-Hans",
   "schemaVersion": 1,
   "sources": {
-    "native/Sources/PacerCore/Resources/zh-Hans.lproj/Localizable.strings": "37653a0e1e07f501ff7cb109ed9412fb40463ac7e81faca4de5d18c82b42cc56",
+    "native/Sources/PacerCore/Resources/zh-Hans.lproj/Localizable.strings": "142b515f2052ba2928397d7b00fd2cf9f454f481c0e14d539b49ca3b81ba3b86",
     "windows/EngineSupport/Resources/Localization/zh-Hans.json": "e4db6f214345bbf6512ce5ee663c63dd7e59c6e92d9ebac110ae132096d21da8"
   },
   "strings": {
@@ -1281,6 +1281,7 @@
     "main.search.local_harness": "\u672c\u5730\u4efb\u52a1 \u7528\u91cf \u8fdb\u5ea6 MCP",
     "main.search.modules": "\u6a21\u5757 \u670d\u52a1 \u6dfb\u52a0 \u79fb\u9664 \u5b89\u88c5 \u68c0\u6d4b \u6a21\u5757\u5e93",
     "main.search.notifications": "\u63d0\u9192 \u901a\u77e5 \u8b66\u544a \u7cfb\u7edf\u901a\u77e5 \u989d\u5ea6\u504f\u4f4e \u4f59\u989d \u5f39\u51fa \u63d0\u793a\u97f3 \u58f0\u97f3 \u7ed3\u675f\u4efb\u52a1 \u4fdd\u7559",
+    "main.search.openchamber": "OpenChamber \u4efb\u52a1 \u8fdb\u5ea6 \u670d\u52a1\u5668",
     "main.search.overview": "\u9996\u9875 \u4eca\u5929 \u6458\u8981 \u4efb\u52a1 \u989d\u5ea6 \u5706\u73af",
     "main.search.position": "\u5c4f\u5e55 \u5168\u5c4f \u663e\u793a\u5668 \u5c4f\u5e55\u8bb0\u5fc6 \u5218\u6d77 \u4f4d\u7f6e \u83dc\u5355\u680f \u4efb\u52a1\u680f \u56fe\u6807 \u4e0b\u62c9 \u9690\u85cf \u6536\u8d77 \u5c55\u5f00 \u60ac\u505c \u70b9\u51fb",
     "main.search.remote": "SSH \u4e3b\u673a \u8fde\u63a5 \u8fdc\u7a0b\u63a7\u5236 \u670d\u52a1\u5668",
@@ -1347,6 +1348,7 @@
     "module.claude.summary": "\u67e5\u770b Claude Code \u7684\u4efb\u52a1\u3001\u989d\u5ea6\u548c\u8fdb\u5ea6\u3002",
     "module.codex.summary": "\u67e5\u770b Codex \u7684\u4efb\u52a1\u3001\u989d\u5ea6\u548c\u8fdb\u5ea6\u3002",
     "module.deepseek.summary": "\u67e5\u770b DeepSeek Harness \u7684\u4efb\u52a1\u3001\u4f59\u989d\u548c\u82b1\u8d39\u3002",
+    "module.openchamber.summary": "\u67e5\u770b\u672c\u673a\u548c\u670d\u52a1\u5668\u4e0a\u7684 OpenChamber \u4efb\u52a1\u3002",
     "module.workbuddy-ai.summary": "\u67e5\u770b WorkBuddy AI \u7684\u4efb\u52a1\u3001\u79ef\u5206\u548c\u8fdb\u5ea6\u3002",
     "module.workbuddy-ai.title": "WorkBuddy AI\uff08\u6d77\u5916\u7248\uff09",
     "module.workbuddy.summary": "\u67e5\u770b WorkBuddy \u7684\u4efb\u52a1\u3001\u79ef\u5206\u548c\u8fdb\u5ea6\u3002",
@@ -1374,6 +1376,7 @@
     "notice.low_quota": "\u989d\u5ea6\u504f\u4f4e",
     "notice.quota_remaining": "%1$@\u5269\u4f59 %2$ld%%",
     "notice.reset_expiry": "Codex \u91cd\u7f6e\u5238\u5feb\u8fc7\u671f\u4e86",
+    "openchamber.progress_ring_help": "\u901a\u8fc7 OpenChamber \u63d2\u4ef6\u6c47\u62a5\u4efb\u52a1\u8fdb\u5ea6\u3002",
     "panel.action.apps": "\u6253\u5f00\u5e94\u7528",
     "panel.action.markRead": "\u5168\u90e8\u6807\u4e3a\u5df2\u8bfb",
     "panel.action.pin": "\u56fa\u5b9a\u5c55\u5f00",
@@ -1786,6 +1789,7 @@
     "welcome.module.credits_sign_in_detail": "\u767b\u5f55\u540e\u663e\u793a\u79ef\u5206",
     "welcome.module.deepseek_missing": "\u672a\u627e\u5230 DeepSeek Harness",
     "welcome.module.off": "\u5df2\u5173\u95ed\uff0c\u4e0d\u8ffd\u8e2a %@",
+    "welcome.module.openchamber_missing": "\u672a\u627e\u5230 OpenChamber",
     "welcome.module.ready": "\u5df2\u5c31\u7eea",
     "welcome.module.settings": "\u8bbe\u7f6e",
     "welcome.module.sign_in": "\u767b\u5f55",
